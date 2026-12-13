@@ -137,7 +137,7 @@ async function ask(input, key) {
 export default async function handle(req) {
   let origin;
   try {
-    const site = (Netlify.env.get("ALLOWED_ORIGIN") || "https://gerteg808.github.io").trim().replace(/\/$/,"");
+    const site = (Netlify.env.get("ALLOWED_ORIGIN") || "https://yugairi.github.io").trim().replace(/\/$/,"");
     if (!/^https:\/\/[a-z0-9][a-z0-9.-]*$/i.test(site) || new URL(site).origin !== site) throw new Error();
     const key = Netlify.env.get("SCHOOL_API_KEY")?.trim();
     // The landing page can confirm wiring without asking the model or returning the key.
