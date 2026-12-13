@@ -1,0 +1,11 @@
+[build]
+  publish = "public"
+  command = "node --input-type=module --check < netlify/edge-functions/ask.js"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    X-Robots-Tag = "noindex, nofollow"

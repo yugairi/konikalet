@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Коника · Проверка подключения</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcfaf5;color:#223448;font:16px/1.55 Arial,sans-serif}
+main{width:min(610px,92%);margin:10vh auto}
+header{display:flex;align-items:center;gap:12px;padding:0 0 24px;font:bold 29px/1 Arial;letter-spacing:-.05em}
+svg{fill:none;stroke:#305abb;stroke-width:1.55}
+b{color:#d95034}
+section{padding:clamp(20px,5vw,36px);background:white;border:1px solid #e0e1e3;border-radius:20px}
+h1{font:normal clamp(27px,6vw,36px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:19px 0}
+p{margin:12px 0}
+small{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:bold;color:#305abb}
+#label[data-ok="true"]{color:#067360}
+#label[data-ok="false"]{color:#a34817}
+code{display:block;color:#264eab;overflow-wrap:anywhere;font:15px/1.5 Consolas,monospace;background:#eff4ff;padding:11px 14px;border-radius:10px}
+button{color:white;background:#305abb;border:0;border-radius:10px;cursor:pointer;font:bold 15px Arial;padding:13px 15px;margin-top:16px}
+button:disabled{opacity:.5}
+footer{color:#506077;margin:16px 3px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><svg width="37" height="37" viewBox="0 0 38 38" aria-hidden="true"><ellipse cx="19" cy="19" rx="18" ry="9.5" transform="rotate(42 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9.5" transform="rotate(-42 19 19)"/><circle cx="19" cy="19" r="2" fill="#305abb"/></svg><span>коника<b>.</b></span></header>
+<section>
+<div role="status">
+<small id="label">Netlify · Проверка</small>
+<h1 id="title">Проверяю подключение…</h1>
+<p id="info"></p>
+</div>
+<code id="address" hidden></code>
+<button id="copy" hidden>Скопировать адрес</button>
+<button id="retry">Повторить проверку</button>
+</section>
+<footer>Проверяется только настройка функции. Первый вопрос модели задай с сайта «Коника».</footer>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function check(){
+ by('retry').disabled=true;
+ by('copy').hidden=by('address').hidden=true;
+ by('label').textContent='Netlify · Проверка';
+ by('info').textContent='';
+ by('title').textContent='Проверяю подключение…';
+ try{
+  const result=await fetch('/api/ask',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+  const status=await result.json();
+  if(!result.ok||status.service!=='konika')throw Error();
+  by('label').textContent='Netlify · Функция работает';
+  by('label').dataset.ok=String(status.configured);
+  if(!status.configured){
+   by('title').textContent='Осталось добавить ключ';
+   by('info').textContent='В Netlify открой Project configuration → Environment variables. Добавь SCHOOL_API_KEY и запусти новую публикацию в Deploys.';
+   return;
+  }
+  by('title').textContent='Ключ подключён';
+  by('info').textContent='Вставь этот адрес в шаг 3 локального гайда «Коника — Netlify». Используй основной адрес проекта, без префикса предпросмотра.';
+  by('address').textContent=location.origin;
+  by('address').hidden=by('copy').hidden=false;
+ }catch{
+  by('label').textContent='Netlify · Нет ответа';
+  by('label').dataset.ok='false';
+  by('title').textContent='Не удалось проверить функцию';
+  by('info').textContent='Открой основной адрес проекта на Netlify. В последней публикации проверь, что функция ask собрана из netlify/edge-functions/ask.js.';
+ }finally{by('retry').disabled=false;}
+}
+by('retry').onclick=check;
+by('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(location.origin);by('copy').textContent='Адрес скопирован';}
+ catch{const range=document.createRange();range.selectNodeContents(by('address'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);by('copy').textContent='Адрес выделен. Нажми Ctrl+C';}
+};
+check();
+</script>
+</body>
+</html>
